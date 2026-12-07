@@ -13,7 +13,7 @@ if (werewolfPage) {
     <div class="werewolf-story-content">
       <h1 id="werewolf-story-title">Werewolf is <em>more than a game.</em> It's a <strong>community.</strong></h1>
       <p class="werewolf-summary">A community I built around UCLA and LA through a shared love of social deduction, conversation, and Friday nights around a table.</p>
-      <a class="night-letters-feature" href="/community/werewolf/" target="_blank" rel="noopener noreferrer">
+      <a class="night-letters-feature" href="/community/werewolf/quotes/" target="_blank" rel="noopener noreferrer">
         <span class="night-letters-moon" aria-hidden="true">☾</span>
         <span><strong class="night-letters-headline"><span class="night-title-line">Explore 80 anonymous voices through an interactive word cloud (in Chinese) —</span><span class="night-title-line">connecting logic, friendship, and the reasons we&nbsp;play.</span></strong><span class="night-letters-description">天黑，请说心里话。</span><span class="night-letters-cta">↗</span></span>
       </a>
