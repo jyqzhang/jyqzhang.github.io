@@ -1,5 +1,5 @@
-const werewolfTrigger = document.querySelector('[data-werewolf-story]');
-if (werewolfTrigger) {
+const werewolfPage = document.querySelector('[data-werewolf-page]');
+if (werewolfPage) {
   const paragraphs = [
     '18% of my Common App Essay was about Werewolf. 3 years later, that same game has become one of the most meaningful ways I build community.',
     'For those unfamiliar, Werewolf (狼人杀 in Chinese) is a social deduction and strategy game similar to Mafia. At the end of my freshman year, a graduating senior invited me to a game and added me to a WeChat group of around 200 people. I loved it there, but many members had already graduated or become inactive. So, going into my sophomore year, I created a new group chat from 0 with one simple goal: keep it active.',
@@ -9,12 +9,9 @@ if (werewolfTrigger) {
     'Today, our tables might have a UCLA junior sitting next to a USC PhD student, a community college freshman, someone working full-time in downtown LA, or even someone from New Jersey visiting LA for just 3 days. On paper, they might have very little in common. But for a few hours, none of that matters. Everyone came for the same simple reason: We love this game.',
     'Someday, I’ll graduate and no longer be the person sending detailed Friday-night logistics or teaching the crowd. But for the first time, I can already see the new faces who might one day carry this community forward—their eyes lighting up every time it’s their turn to speak around the table. Maybe a few years later, I’ll open social media and see someone else posting the same kind of announcement I’ve posted countless times: “If you enjoy Werewolf and you’re in the LA area, come play with us at UCLA this Friday night. All experience levels and backgrounds are welcome.”'
   ];
-  const dialog = document.createElement('dialog');
-  dialog.className = 'project-modal community-modal werewolf-story-modal';
-  dialog.setAttribute('aria-labelledby', 'werewolf-story-title');
-  dialog.innerHTML = `<div class="modal-toolbar"><span>Community / Werewolf</span><button type="button" class="modal-close" aria-label="Close Werewolf story">Close ×</button></div>
-    <div class="modal-content">
-      <h2 id="werewolf-story-title">Werewolf is <em>more than a game.</em> It's a <strong>community.</strong></h2>
+  werewolfPage.innerHTML = `<a class="text-link" href="/community/">← All community</a>
+    <div class="werewolf-story-content">
+      <h1 id="werewolf-story-title">Werewolf is <em>more than a game.</em> It's a <strong>community.</strong></h1>
       <p class="werewolf-summary">A community I built around UCLA and LA through a shared love of social deduction, conversation, and Friday nights around a table.</p>
       <a class="night-letters-feature" href="/community/werewolf/" target="_blank" rel="noopener noreferrer">
         <span class="night-letters-moon" aria-hidden="true">☾</span>
@@ -26,15 +23,4 @@ if (werewolfTrigger) {
         <div class="werewolf-essay-body">${paragraphs.map(p => `<p>${escapeHTML(p)}</p>`).join('')}</div>
       </article>
     </div>`;
-  document.body.append(dialog);
-  werewolfTrigger.addEventListener('click', () => {
-    dialog.showModal();
-    dialog.scrollTop = 0;
-    document.body.classList.add('modal-open');
-  });
-  dialog.querySelector('.modal-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => {
-    document.body.classList.remove('modal-open');
-    werewolfTrigger.focus({preventScroll: true});
-  });
 }
