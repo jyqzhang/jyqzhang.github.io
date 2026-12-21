@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Julia 的桌游小天地。挑一款游戏，和朋友在同一张桌子上开始。">
+  <title>Board Games — Julia’s Portfolio</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/lobby.css">
+  <script defer src="assets/lobby.js"></script>
+</head>
+<body>
+<div id="lobby">
+  <a class="skip" href="#games">跳到游戏选择</a>
+  <header class="site-header"><a class="brand" href="/" aria-label="Home">Julia’s Portfolio<svg class="brand-constellation" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 35L23 19L38 31M23 19L34 8" fill="none" stroke="#6c809a" stroke-width=".8"/><g class="pixel"><rect x="17" y="13" width="12" height="12" fill="#254fd1"/><rect x="5" y="32" width="6" height="6" fill="#182b44"/><rect x="35" y="28" width="6" height="6" fill="none" stroke="#244da7"/><circle cx="34" cy="8" r="2.5" fill="#b52a3c"/></g><g fill="#476dae" opacity=".55"><circle cx="9" cy="12" r=".7"/><circle cx="9" cy="16" r=".7"/><circle cx="9" cy="20" r=".7"/><circle cx="13" cy="12" r=".7"/><circle cx="13" cy="16" r=".7"/><circle cx="13" cy="20" r=".7"/></g></svg></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/media/">Media</a><a href="/research/">Research</a><a href="/community/">Community</a><a href="/playground/">Playground</a><a href="/board-games/" aria-current="page">Board Games</a><a href="/about/">About Me</a></nav></header>
+  <main>
+    <section class="collection" id="games" aria-labelledby="games-title">
+      <div class="collection-heading"><h1 id="games-title">Board Games · 桌游店</h1></div>
+      <div class="shelf-toolbar"><div class="filters" role="group" aria-label="按玩家人数筛选"><button type="button" data-players="all" aria-pressed="true">全部游戏</button><button type="button" data-players="2" aria-pressed="false">2 人</button><button type="button" data-players="3" aria-pressed="false">3 人</button><button type="button" data-players="4" aria-pressed="false">4 人</button><button type="button" data-players="5" aria-pressed="false">5–6 人</button></div><span class="game-count" role="status" aria-live="polite">4 款游戏</span></div>
+      <div class="game-grid">
+        <a class="game-card" href="#play=seven-wonders" data-game="seven-wonders" data-players-supported="2">
+          <div class="game-art wonders"><img src="assets/wonders.svg" alt="古典柱廊与几何卡牌组成的文明图案"><span class="play-label">开始游戏</span></div>
+          <div class="game-heading"><h3>七大奇迹：对决</h3><span>2 人</span></div><div class="game-subtitle">双人文明对决</div><p>一张牌，一个选择。让你的文明从这一刻崛起。</p>
+        </a>
+        <a class="game-card" href="#play=blokus" data-game="blokus" data-players-supported="2,4">
+          <div class="game-art blokus"><img src="assets/blokus.svg" alt="蓝色、红色与浅蓝色的几何拼块"><span class="play-label">开始游戏</span></div>
+          <div class="game-heading"><h3>Blokus</h3><span>2 / 4 人</span></div><div class="game-subtitle">格格不入</div><p>从一个角开始，把每一块小小的野心铺满棋盘。</p>
+        </a>
+        <a class="game-card" href="#play=carcassonne" data-game="carcassonne" data-players-supported="2,3,4,5,6">
+          <div class="game-art carcassonne"><img src="assets/carcassonne.svg" alt="拼接的城堡、道路与田野地图板块"><span class="play-label">开始游戏</span></div>
+          <div class="game-heading"><h3>卡卡颂</h3><span>2–6 人</span></div><div class="game-subtitle">Carcassonne</div><p>拼出道路、城堡与田野，也拼出属于这一局的风景。</p>
+        </a>
+        <a class="game-card" href="#play=marrakech" data-game="marrakech" data-players-supported="2,3,4">
+          <div class="game-art marrakech"><img src="assets/marrakech.svg" alt="交错叠放的蓝色与砖红色纹样地毯"><span class="play-label">开始游戏</span></div>
+          <div class="game-heading"><h3>商业独角兽</h3><span>2–4 人</span></div><div class="game-subtitle">Marrakech · 地毯与金币</div><p>铺下地毯，掷出下一步。热闹的集市，精明的生意。</p>
+        </a>
+      </div>
+    </section>
+  </main>
+  <footer><span>Julia’s Portfolio / Board Games</span><span>Made for a little friendly competition.</span><a href="#">Back to top</a></footer>
+</div>
+<section id="player" aria-label="游戏空间" hidden>
+  <header class="player-toolbar"><a href="#games" id="back-to-lobby">游戏大厅</a><div><span id="player-title"></span></div><span class="player-hint">返回大厅可切换游戏</span></header>
+  <div id="game-frames"></div>
+</section>
+</body>
+</html>
