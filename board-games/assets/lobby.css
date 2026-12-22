@@ -6,18 +6,11 @@
 /* Match the shared portfolio footer. */
 footer{display:block;background:transparent;color:#566173;border:0;padding:30px 4.5%;font-size:13px;font-family:Helvetica,Arial,sans-serif}
 
-/* Editorial covers: illustration, story, and invitation share one frame. */
-.game-art{height:390px;--cover-accent:#254fd1}
-.game-art img{width:100%;height:69%;top:-3%;left:4%;object-fit:contain}
-.game-art.blokus{--cover-accent:#ae2939}
-.game-art.carcassonne{--cover-accent:#355e57}
-.game-art.marrakech{--cover-accent:#d99d93}
-.cover-story{position:absolute;left:27px;right:27px;bottom:62px;padding-top:15px}
-.cover-story:before{content:"";position:absolute;top:0;left:0;width:30px;height:2px;background:var(--cover-accent)}
-.cover-lead{display:block;font-family:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;font-size:clamp(19px,1.8vw,25px);font-weight:500;line-height:1.5;letter-spacing:.025em}
-.cover-detail{display:block;font-size:14px;line-height:1.7;margin-top:4px;letter-spacing:.015em}
-.game-art .play-label{right:26px;bottom:20px}
-.game-heading{margin-top:19px}
-.game-card{padding-bottom:10px}
-@media(max-width:1000px) and (min-width:561px){.game-art{height:360px}.cover-story{left:20px;right:20px;bottom:58px}.cover-lead{font-size:19px}.cover-detail{font-size:13px}.game-art img{height:64%;left:0}}
-@media(max-width:560px){.game-art{height:355px}.game-art img{height:66%;left:0}.cover-story{left:22px;right:22px;bottom:60px}.cover-lead{font-size:20px}.cover-detail{font-size:14px}.game-art .play-label{right:22px}.game-heading{margin-top:17px}}
+/* Square covers, centered illustrations, bilingual titles. */
+.game-art{height:auto;aspect-ratio:1;display:grid;place-items:center}
+.game-art img{position:static;width:100%;height:100%;object-fit:contain;object-position:center;min-width:0;min-height:0}
+.game-heading{margin-top:22px}
+.game-subtitle{font:italic 18px Georgia,"Times New Roman",serif;color:var(--blue);margin-top:9px;line-height:1.5}
+.game-card{padding-bottom:16px}
+.game-art .play-label{right:24px;bottom:20px}
+@media(max-width:560px){.game-art .play-label{right:20px;bottom:18px}.game-heading{margin-top:19px}}
