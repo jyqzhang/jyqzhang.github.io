@@ -14,3 +14,12 @@ footer{display:block;background:transparent;color:#566173;border:0;padding:30px 
 .game-card{padding-bottom:16px}
 .game-art .play-label{right:24px;bottom:20px}
 @media(max-width:560px){.game-art .play-label{right:20px;bottom:18px}.game-heading{margin-top:19px}}
+
+/* Compact, aligned three-column shelf. */
+.game-grid{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:30px;row-gap:32px}
+.game-card:nth-child(even){margin-top:0}
+.game-heading h3{font-size:clamp(20px,1.8vw,27px)}
+.game-heading{gap:12px;margin-top:18px}
+.game-subtitle{font-size:17px;margin-top:7px}
+@media(max-width:1000px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}}
+@media(max-width:560px){.game-grid{grid-template-columns:1fr;gap:24px}}
