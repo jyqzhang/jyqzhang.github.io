@@ -4,7 +4,7 @@ const R={w:'木',s:'石',c:'陶',g:'玻',p:'纸'},RN={w:'木材',s:'石材',c:'�
 let state=null,selected=null,count=2,names=['玩家 1','玩家 2'],saveOK=true,zoom=1,popupKey='';
 try{let old=JSON.parse(localStorage.getItem(KEY));if(old?.version===2&&Array.isArray(old.players)&&old.n===2&&old.players.length===2)state=old}catch{}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function persist(){try{if(state)localStorage.setItem(KEY,JSON.stringify(state));else localStorage.removeItem(KEY);saveOK=true}catch{saveOK=false}}
+function persist(){if(window.tableSave?.(state))return;try{if(state)localStorage.setItem(KEY,JSON.stringify(state));else localStorage.removeItem(KEY);saveOK=true}catch{saveOK=false}}
 function notify(s){$('#toast').textContent=s;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),3500)}
 function run(fn){try{fn();persist();render()}catch(err){notify(err.message)}}
 function cost(c){let parts=(c.cost||'').match(/\d+|[wscgp]/g)||[];return parts.map(x=>/\d/.test(x)?`<span class="cost-coin">${pict('coin','金币')}<b>${x}</b></span>`:pict(x)).join('')||'<span class="free">免费</span>'}
@@ -58,3 +58,157 @@ function cardPoints(p){return p.cards.reduce((sum,c)=>sum+(c.points||0),0)}
 function viewBoardCard(slot){let b=state.board[slot];if(!b||!b.face||b.removed)return;openModal(`<h2>${b.card.name}</h2><div class="inspect-card" style="--tone:${COL[b.card.type]}">${cardFace(b.card,state.turn)}</div><p>${benefit(b.card)}</p>`)}
 
 render();
+// BEGIN ONLINE
+// Private, host-sequenced table. Only the host writes to the normal save slot.
+function onlineTable(read, apply, save, turn, size) {
+  const root=document.createElement('div');
+  document.body.append(root);
+  const ui=root.attachShadow({mode:'open'});
+  ui.innerHTML=`<style>
+  :host{position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;font:14px/1.5 system-ui;color:white;text-align:left}
+  button,input{font:inherit;border:0;border-radius:12px;padding:9px 14px;cursor:pointer;background:#f6d592;color:#192d31;font-weight:650}
+  #tab,section{box-shadow:0 3px 18px #0004;background:#163e41;color:white;border:1px solid #ffffff40}
+  section{padding:18px;border-radius:18px;width:min(300px,80vw);margin-bottom:6px;max-height:60vh;overflow:auto}
+  #tab{float:right;border-radius:30px}p{margin:8px 0 14px;color:#dceae6}input{box-sizing:border-box;width:100%;background:white;margin-bottom:10px}
+  </style><section hidden><b>好友联机</b><p></p><input readonly hidden aria-label="邀请链接"><button id="local">同屏玩</button> <button id="action"></button></section><button id="tab">同屏 · 联机</button>`;
+  const q=s=>ui.querySelector(s), panel=q('section'), tab=q('#tab'), action=q('#action'), link=q('input');
+  const invite=location.hash.match(/^#join=([a-f0-9]{32})$/)?.[1];
+  const id=()=>crypto.randomUUID().replaceAll('-','');
+  let peer, room, host=false, seat=-1, rev=0, snapshot, pending=false, writing=false, waiting=false, failed=false;
+  const seats=new Map();
+  const done=s=>s?.over||['ended','over'].includes(s?.phase);
+  const allowed=()=>!peer||(!failed&&!pending&&snapshot&&(done(snapshot)||turn(snapshot)===seat));
+  function paint(){
+    const n=1+[...seats.values()].filter(c=>c.open).length;
+    tab.textContent=failed?'连接中断':!peer?(waiting?'联机 · 等待开局':'同屏 · 联机'):seat<0?'正在连接…':
+      (host?'房主 '+n+'/'+size(snapshot):'玩家 '+(seat+1))+' · '+(done(snapshot)?'已结束':pending?'同步中':allowed()?'轮到你':'等待玩家 '+(turn(snapshot)+1));
+    link.hidden=!(host&&room&&!failed);
+    q('p').textContent=failed?'请重新打开邀请链接，或退出后重新建房。':!peer?
+      (waiting?'请设置人数并开始游戏，随后会显示邀请链接。':'默认同屏轮流玩。联机时房主为玩家 1，好友按加入顺序入座。仅邀请信任的好友，房主需保持页面打开。') :
+      seat<0?'正在连接好友…':host?'已连接 '+n+' / '+size(snapshot)+' 人。把链接发给好友。退出将关闭房间。':'你是玩家 '+(seat+1)+'。进度由房主保存。';
+    action.textContent=failed?'退出联机':!peer?(waiting?'取消联机':'创建联机房间'):link.hidden?'退出联机':'复制邀请链接';
+    if(!link.hidden) link.value=location.href.split('#')[0]+'#join='+room;
+    q('#local').hidden=!!peer||waiting;
+    q('#leave').hidden=link.hidden;
+  }
+  const leave=document.createElement('button');
+  leave.id='leave';leave.textContent='关闭房间';leave.style.marginLeft='8px';panel.append(leave);
+  function exitRoom(){peer?.destroy?.();history.replaceState(null,'',location.href.split('#')[0]);location.reload()}
+  leave.onclick=()=>{if(confirm('关闭房间并退出联机？'))exitRoom()};
+  q('#local').onclick=()=>panel.hidden=true;
+  tab.onclick=()=>{panel.hidden=!panel.hidden;paint()};
+  link.onclick=()=>link.select();
+  action.onclick=async()=>{
+    if(failed||peer&&link.hidden)return exitRoom();
+    if(peer){try{await navigator.clipboard.writeText(link.value);action.textContent='已复制'}catch{link.select()}return}
+    if(waiting){waiting=false;panel.hidden=true;paint();return}
+    if(!read()){waiting=true;panel.hidden=true;paint();return}
+    start();
+  };
+  function fail(reason){
+    failed=true;panel.hidden=false;paint();q('p').textContent=reason+' 请检查网络或重新加入。';
+  }
+  function send(c,i){c.send({rev,seat:i,state:snapshot})}
+  function publish(s){
+    snapshot=structuredClone(s);rev++;
+    for(const [i,c] of seats)if(c.open)send(c,i);
+    paint();
+  }
+  function valid(s){
+    // State fields are data only. Never interpolate remote markup into game views.
+    const safe=x=>typeof x==='string'?!/[<>"'\x60\\]/.test(x):
+      !x||typeof x!=='object'||Object.keys(x).every(k=>!['__proto__','constructor','prototype'].includes(k)&&safe(k)&&safe(x[k]));
+    return s&&safe(s)&&Number.isInteger(size(s))&&size(s)>=2&&size(s)<=6&&
+      (done(s)||Number.isInteger(turn(s))&&turn(s)>=0&&turn(s)<size(s));
+  }
+  function receive(s){
+    document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+    writing=true;
+    try{apply(structuredClone(s));if(host)save()}finally{writing=false}
+  }
+  function accept(c){
+    c.on('open',()=>{
+      let i=1;while(seats.has(i))i++;
+      if(i>=size(snapshot)){c.send({full:true});return}
+      seats.set(i,c);send(c,i);paint();
+      const drop=()=>{if(seats.get(i)===c)seats.delete(i);paint()};
+      c.on('close',drop);c.on('error',drop);
+      c.on('data',m=>{
+        if(seats.get(i)!==c)return;
+        if(m.rev!==rev||turn(snapshot)!==i||done(snapshot))return send(c,i);
+        try{
+          if(!valid(m.state)||size(m.state)!==size(snapshot))throw Error();
+          receive(m.state);publish(m.state);
+        }catch{receive(snapshot);c.close()}
+      });
+    });
+  }
+  let connection;
+  function start(){
+    host=!invite;waiting=false;
+    if(location.protocol==='file:'){panel.hidden=false;q('p').textContent='联机请打开作品集网站中的游戏。';return}
+    if(host){
+      if(!valid(read())){panel.hidden=false;q('p').textContent='请使用不含引号、尖括号或反斜杠的玩家名。';return}
+      snapshot=structuredClone(read());
+    }
+    peer={};paint();
+    const script=document.createElement('script');
+    script.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+    script.integrity='sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
+    script.crossOrigin='anonymous';
+    script.onerror=()=>fail('联机组件加载失败。');
+    script.onload=()=>{
+      const key=host?id():invite;
+      peer=new Peer(host?'board-'+key:undefined);
+      peer.on('error',e=>{if(!host||!room)fail('无法连接房间。')});
+      peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()});
+      peer.on('connection',c=>host?accept(c):c.close());
+      peer.on('open',()=>{
+        if(seat>=0||failed)return;
+        if(host){seat=0;room=key;panel.hidden=false;paint();return}
+        connection=peer.connect('board-'+key,{reliable:true});
+        connection.on('close',()=>fail('已与房主断开。'));
+        connection.on('error',()=>fail('连接失败。'));
+        connection.on('data',m=>{
+          if(m.full)return fail('房间已满。');
+          try{
+            if(!valid(m.state))throw Error();
+            const first=seat<0,ack=pending&&m.rev===rev+1;
+            seat=m.seat;rev=m.rev;snapshot=m.state;pending=false;
+            if(!ack)receive(snapshot);if(first)panel.hidden=true;paint();
+          }catch{fail('无法同步棋局。')}
+        });
+      });
+    };
+    document.head.append(script);
+    setTimeout(()=>{if(seat<0&&!failed)fail('连接超时。')},25000);
+  }
+  window.tableSave=s=>{
+    if(writing||!peer)return false;
+    if(!s||!allowed()||done(snapshot))return true;
+    if(host){publish(s);return false}
+    pending=true;connection.send({rev,state:structuredClone(s)});paint();return true;
+  };
+  for(const type of ['click','keydown','pointerdown','touchstart','submit','input','change']){
+    window.addEventListener(type,e=>{
+      if(!peer||e.composedPath().includes(root))return;
+      if(e.target.closest?.('#rulesDialog,.close-modal,#rules-done'))return;
+      if(e.target.closest?.('#new,#again,#home,#newBtn,#importBtn,#playAgain,[onclick*="askRestart"],[onclick*="resetGame"],[data-action="setup"]')){
+        if(type==='click'){panel.hidden=false;paint();q('p').textContent='请先退出联机，再开始新对局或读取存档。'}
+      }else if(allowed())return;
+      {
+        e.stopImmediatePropagation();
+        if(type!=='touchstart'&&type!=='pointerdown')e.preventDefault();
+      }
+    },true);
+  }
+  function mount(){
+    const parent=[...document.querySelectorAll('dialog[open]')].pop()||document.body;
+    if(root.parentNode!==parent)parent.append(root);
+    if(waiting&&read())start();
+  }
+  new MutationObserver(mount).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden']});
+  mount();paint();if(invite)start();
+}
+
+onlineTable(()=>state,s=>{state=s;selected=null;popupKey='';render()},persist,s=>s.phase==='ageChoice'?s.chooser:s.turn,s=>s.players.length);

@@ -83,7 +83,7 @@ let village=d.roads.length>=3?'<circle cx="50" cy="50" r="8" fill="#b9a375"/><pa
 return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${tileName(d)}"><defs><pattern id="${u}p" width="13" height="17" patternUnits="userSpaceOnUse"><path d="m2 3 2-1m4 10 3 1M1 15h2" stroke="#78914e" stroke-width=".6" opacity=".3"/><circle cx="9" cy="5" r=".7" fill="#d5d7a1" opacity=".5"/></pattern></defs><g transform="rotate(${r*90} 50 50)"><path fill="#b0bf79" d="M0 0h100v100H0z"/><path fill="url(#${u}p)" d="M0 0h100v100H0z"/>${trees}${water}${roads}${cities}${riverBridge}${village}${church}${shield}<rect x=".7" y=".7" width="98.6" height="98.6" fill="none" stroke="#75774b" stroke-width="1.4" opacity=".65"/></g></svg>`}
 function tileName(d){return [d.cities.length?'城市':'',d.roads.length?'道路':'',d.monastery&&(game?E.settings(game):setupOptions).monasteries?'修道院':'',d.shield&&(game?E.settings(game):setupOptions).shields?'盾徽':'',d.river.length?(d.id==='RSOURCE'?'河流源头':d.id==='RLAKE'?'湖泊':'河流'):''].filter(Boolean).join(' · ')}
 function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),2800)}
-function save(){try{localStorage.setItem(STORE,JSON.stringify(game));saved=game}catch{toast('浏览器无法保存；请保持此页面打开。')}}
+function save(){if(window.tableSave?.(game))return;try{localStorage.setItem(STORE,JSON.stringify(game));saved=game}catch{toast('浏览器无法保存；请保持此页面打开。')}}
 function landing(){clearTimeout(resultTimer);const unfinished=saved&&saved.phase!=='over';app.innerHTML=`<section class="landing"><div class="intro"><div class="brand">${castle}<span>卡卡颂</span></div><div><h1>一片土地，<br>一段新旅程。</h1><p>铺一条蜿蜒小路，筑一座中世纪城。<br>和朋友一起，让田园慢慢生长。</p></div><div class="hero-art">${[['N',0,125,0],['E',2,0,125],['D',0,125,125],['V',1,250,125],['B',0,125,250]].map(([id,r,x,y])=>`<div class="mini" style="left:${x}px;top:${y-35}px">${tileSVG(id,r)}</div>`).join('')}<div style="position:absolute;left:184px;top:118px">${meeple('#bd4335')}</div><div style="position:absolute;left:265px;top:162px">${meeple('#367caa')}</div></div></div><div class="setup"><h2>${unfinished&&!landing.setupOpen?'继续你的对局':'今天，谁来共筑城池？'}</h2>${unfinished?`<div class="resume-card"><p class="small">${saved.players.length} 人 · 第 ${saved.round} 回合 · 目标 ${saved.target} 分</p><button id="continue" class="primary wide">继续上一局</button><button id="new-game" class="secondary wide">新开一局</button>${landing.setupOpen?'<p class="small">开始新对局后，将替换上一局存档。</p>':''}</div>`:''}<div id="new-game-settings" ${unfinished&&!landing.setupOpen?'hidden':''}><div class="divider"></div><div class="label">玩家人数 <span class="small">同一设备，轮流操作</span></div><div class="count-options">${[2,3,4,5,6].map(n=>`<button data-count="${n}" class="${n===count?'active':''}" aria-pressed="${n===count}">${n}</button>`).join('')}</div><div class="players-input">${names.slice(0,count).map((n,i)=>`<label class="name-field">${meeple(E.COLORS[i])}<input data-name="${i}" aria-label="玩家 ${i+1} 姓名" maxlength="12" value="${esc(n)}"></label>`).join('')}</div><label class="label" for="target">胜利目标 <span class="small">可自定义</span></label><div class="target-row"><input id="target" type="number" min="10" max="300" step="1" value="${landing.target||50}"><span class="small">分 · 达标即点亮胜利徽章</span></div><div class="label">本局玩法</div><div class="game-options">${[['monasteries','修道院','加入修道院板块，可派修士'],['farmers','农夫','终局按相邻完整城市计分'],['river','河流开局','先铺 12 张河流，再抽普通板块']].map(([key,label,detail])=>`<label class="option-row"><input type="checkbox" data-option="${key}" ${setupOptions[key]?'checked':''}><span><b>${label}</b><small>${detail}</small></span></label>`).join('')}</div><div class="notice">${count<=3?'竞速模式：第一位达到目标分数的玩家获胜，对局随即结束。':'共同达标模式：板块用完后结算，所有达到目标分数的玩家都获胜。'}</div><button id="read-start" class="primary wide">新开一局 · 查看规则</button></div></div></section>`;
 app.querySelectorAll('[data-option]').forEach(el=>el.onchange=()=>{setupOptions[el.dataset.option]=el.checked});if($('#new-game'))$('#new-game').onclick=()=>{landing.setupOpen=true;landing();$('#target').focus()};app.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{rememberNames();landing.target=$('#target').value;count=+b.dataset.count;landing()});$('#read-start').onclick=()=>{rememberNames();const v=Number($('#target').value);if(!Number.isInteger(v)||v<10||v>300){toast('目标分数请填写 10–300 之间的整数');$('#target').focus();return}landing.target=v;rulesStarting=true;showRules()};if($('#continue'))$('#continue').onclick=()=>{game=structuredClone(saved);selected=null;claim=null;render();fit();if(game.phase==='over')results()};}
 function rememberNames(){app.querySelectorAll('[data-name]').forEach(i=>names[+i.dataset.name]=i.value.trim()||`玩家 ${+i.dataset.name+1}`)}
@@ -106,4 +106,158 @@ function scheduleResults(){clearTimeout(resultTimer);const finished=game;request
 function results(){clearTimeout(resultTimer);let winners=game.players.length<=3?game.reached.slice(0,1):game.reached;let d=$('#rules');d.innerHTML=`<div class="results"><button id="close-results" class="dialog-close" aria-label="关闭胜利窗口" title="关闭">×</button><h2>${winners.length?'胜利属于'+winners.map(i=>esc(game.players[i].name)).join('、'):'这一局，留一点遗憾。'}</h2><p class="small">${game.endReason}。${winners.length?'达标旅伴已点亮胜利徽章。':'没有玩家达到目标分数，下次再一起挑战吧。'}</p>${game.players.map((p,i)=>({p,i})).sort((a,b)=>b.p.score-a.p.score).map(({p,i})=>`<div class="result-row ${winners.includes(i)?'won':''}"><span>${winners.includes(i)?'♛ ':''}${esc(p.name)} <small>${winners.includes(i)?'获胜':'未达成胜利'}</small></span><strong>${p.score}<small style="font:12px sans-serif"> 分</small></strong></div>`).join('')}<p class="small">目标 ${game.target} 分 · 共铺放 ${Object.keys(game.board).length} 张板块${game.players.length<=3&&game.deck.length?' · 提前获胜不结算剩余农田与建筑':''}</p><div class="result-actions"><button id="review" class="secondary">回顾棋盘</button><button id="again" class="primary">再来一局</button></div></div>`;$('#close-results').onclick=()=>d.close();$('#review').onclick=()=>d.close();$('#again').onclick=()=>{d.close();game=null;landing()};if(!d.open)d.showModal()}
 document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'&&!$('#rules').open&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){turnTile(1);e.preventDefault()}});
 landing();
+// BEGIN ONLINE
+// Private, host-sequenced table. Only the host writes to the normal save slot.
+function onlineTable(read, apply, save, turn, size) {
+  const root=document.createElement('div');
+  document.body.append(root);
+  const ui=root.attachShadow({mode:'open'});
+  ui.innerHTML=`<style>
+  :host{position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;font:14px/1.5 system-ui;color:white;text-align:left}
+  button,input{font:inherit;border:0;border-radius:12px;padding:9px 14px;cursor:pointer;background:#f6d592;color:#192d31;font-weight:650}
+  #tab,section{box-shadow:0 3px 18px #0004;background:#163e41;color:white;border:1px solid #ffffff40}
+  section{padding:18px;border-radius:18px;width:min(300px,80vw);margin-bottom:6px;max-height:60vh;overflow:auto}
+  #tab{float:right;border-radius:30px}p{margin:8px 0 14px;color:#dceae6}input{box-sizing:border-box;width:100%;background:white;margin-bottom:10px}
+  </style><section hidden><b>好友联机</b><p></p><input readonly hidden aria-label="邀请链接"><button id="local">同屏玩</button> <button id="action"></button></section><button id="tab">同屏 · 联机</button>`;
+  const q=s=>ui.querySelector(s), panel=q('section'), tab=q('#tab'), action=q('#action'), link=q('input');
+  const invite=location.hash.match(/^#join=([a-f0-9]{32})$/)?.[1];
+  const id=()=>crypto.randomUUID().replaceAll('-','');
+  let peer, room, host=false, seat=-1, rev=0, snapshot, pending=false, writing=false, waiting=false, failed=false;
+  const seats=new Map();
+  const done=s=>s?.over||['ended','over'].includes(s?.phase);
+  const allowed=()=>!peer||(!failed&&!pending&&snapshot&&(done(snapshot)||turn(snapshot)===seat));
+  function paint(){
+    const n=1+[...seats.values()].filter(c=>c.open).length;
+    tab.textContent=failed?'连接中断':!peer?(waiting?'联机 · 等待开局':'同屏 · 联机'):seat<0?'正在连接…':
+      (host?'房主 '+n+'/'+size(snapshot):'玩家 '+(seat+1))+' · '+(done(snapshot)?'已结束':pending?'同步中':allowed()?'轮到你':'等待玩家 '+(turn(snapshot)+1));
+    link.hidden=!(host&&room&&!failed);
+    q('p').textContent=failed?'请重新打开邀请链接，或退出后重新建房。':!peer?
+      (waiting?'请设置人数并开始游戏，随后会显示邀请链接。':'默认同屏轮流玩。联机时房主为玩家 1，好友按加入顺序入座。仅邀请信任的好友，房主需保持页面打开。') :
+      seat<0?'正在连接好友…':host?'已连接 '+n+' / '+size(snapshot)+' 人。把链接发给好友。退出将关闭房间。':'你是玩家 '+(seat+1)+'。进度由房主保存。';
+    action.textContent=failed?'退出联机':!peer?(waiting?'取消联机':'创建联机房间'):link.hidden?'退出联机':'复制邀请链接';
+    if(!link.hidden) link.value=location.href.split('#')[0]+'#join='+room;
+    q('#local').hidden=!!peer||waiting;
+    q('#leave').hidden=link.hidden;
+  }
+  const leave=document.createElement('button');
+  leave.id='leave';leave.textContent='关闭房间';leave.style.marginLeft='8px';panel.append(leave);
+  function exitRoom(){peer?.destroy?.();history.replaceState(null,'',location.href.split('#')[0]);location.reload()}
+  leave.onclick=()=>{if(confirm('关闭房间并退出联机？'))exitRoom()};
+  q('#local').onclick=()=>panel.hidden=true;
+  tab.onclick=()=>{panel.hidden=!panel.hidden;paint()};
+  link.onclick=()=>link.select();
+  action.onclick=async()=>{
+    if(failed||peer&&link.hidden)return exitRoom();
+    if(peer){try{await navigator.clipboard.writeText(link.value);action.textContent='已复制'}catch{link.select()}return}
+    if(waiting){waiting=false;panel.hidden=true;paint();return}
+    if(!read()){waiting=true;panel.hidden=true;paint();return}
+    start();
+  };
+  function fail(reason){
+    failed=true;panel.hidden=false;paint();q('p').textContent=reason+' 请检查网络或重新加入。';
+  }
+  function send(c,i){c.send({rev,seat:i,state:snapshot})}
+  function publish(s){
+    snapshot=structuredClone(s);rev++;
+    for(const [i,c] of seats)if(c.open)send(c,i);
+    paint();
+  }
+  function valid(s){
+    // State fields are data only. Never interpolate remote markup into game views.
+    const safe=x=>typeof x==='string'?!/[<>"'\x60\\]/.test(x):
+      !x||typeof x!=='object'||Object.keys(x).every(k=>!['__proto__','constructor','prototype'].includes(k)&&safe(k)&&safe(x[k]));
+    return s&&safe(s)&&Number.isInteger(size(s))&&size(s)>=2&&size(s)<=6&&
+      (done(s)||Number.isInteger(turn(s))&&turn(s)>=0&&turn(s)<size(s));
+  }
+  function receive(s){
+    document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+    writing=true;
+    try{apply(structuredClone(s));if(host)save()}finally{writing=false}
+  }
+  function accept(c){
+    c.on('open',()=>{
+      let i=1;while(seats.has(i))i++;
+      if(i>=size(snapshot)){c.send({full:true});return}
+      seats.set(i,c);send(c,i);paint();
+      const drop=()=>{if(seats.get(i)===c)seats.delete(i);paint()};
+      c.on('close',drop);c.on('error',drop);
+      c.on('data',m=>{
+        if(seats.get(i)!==c)return;
+        if(m.rev!==rev||turn(snapshot)!==i||done(snapshot))return send(c,i);
+        try{
+          if(!valid(m.state)||size(m.state)!==size(snapshot))throw Error();
+          receive(m.state);publish(m.state);
+        }catch{receive(snapshot);c.close()}
+      });
+    });
+  }
+  let connection;
+  function start(){
+    host=!invite;waiting=false;
+    if(location.protocol==='file:'){panel.hidden=false;q('p').textContent='联机请打开作品集网站中的游戏。';return}
+    if(host){
+      if(!valid(read())){panel.hidden=false;q('p').textContent='请使用不含引号、尖括号或反斜杠的玩家名。';return}
+      snapshot=structuredClone(read());
+    }
+    peer={};paint();
+    const script=document.createElement('script');
+    script.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+    script.integrity='sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
+    script.crossOrigin='anonymous';
+    script.onerror=()=>fail('联机组件加载失败。');
+    script.onload=()=>{
+      const key=host?id():invite;
+      peer=new Peer(host?'board-'+key:undefined);
+      peer.on('error',e=>{if(!host||!room)fail('无法连接房间。')});
+      peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()});
+      peer.on('connection',c=>host?accept(c):c.close());
+      peer.on('open',()=>{
+        if(seat>=0||failed)return;
+        if(host){seat=0;room=key;panel.hidden=false;paint();return}
+        connection=peer.connect('board-'+key,{reliable:true});
+        connection.on('close',()=>fail('已与房主断开。'));
+        connection.on('error',()=>fail('连接失败。'));
+        connection.on('data',m=>{
+          if(m.full)return fail('房间已满。');
+          try{
+            if(!valid(m.state))throw Error();
+            const first=seat<0,ack=pending&&m.rev===rev+1;
+            seat=m.seat;rev=m.rev;snapshot=m.state;pending=false;
+            if(!ack)receive(snapshot);if(first)panel.hidden=true;paint();
+          }catch{fail('无法同步棋局。')}
+        });
+      });
+    };
+    document.head.append(script);
+    setTimeout(()=>{if(seat<0&&!failed)fail('连接超时。')},25000);
+  }
+  window.tableSave=s=>{
+    if(writing||!peer)return false;
+    if(!s||!allowed()||done(snapshot))return true;
+    if(host){publish(s);return false}
+    pending=true;connection.send({rev,state:structuredClone(s)});paint();return true;
+  };
+  for(const type of ['click','keydown','pointerdown','touchstart','submit','input','change']){
+    window.addEventListener(type,e=>{
+      if(!peer||e.composedPath().includes(root))return;
+      if(e.target.closest?.('#rulesDialog,.close-modal,#rules-done'))return;
+      if(e.target.closest?.('#new,#again,#home,#newBtn,#importBtn,#playAgain,[onclick*="askRestart"],[onclick*="resetGame"],[data-action="setup"]')){
+        if(type==='click'){panel.hidden=false;paint();q('p').textContent='请先退出联机，再开始新对局或读取存档。'}
+      }else if(allowed())return;
+      {
+        e.stopImmediatePropagation();
+        if(type!=='touchstart'&&type!=='pointerdown')e.preventDefault();
+      }
+    },true);
+  }
+  function mount(){
+    const parent=[...document.querySelectorAll('dialog[open]')].pop()||document.body;
+    if(root.parentNode!==parent)parent.append(root);
+    if(waiting&&read())start();
+  }
+  new MutationObserver(mount).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','hidden']});
+  mount();paint();if(invite)start();
+}
+
+onlineTable(()=>game,s=>{game=s;selected=claim=null;render();if(s.phase==='over')scheduleResults()},save,s=>s.turn,s=>s.players.length);
 </script></body></html>
