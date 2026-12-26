@@ -11,7 +11,9 @@
   const frames = new Map();
   let activeGame = null;
   let scrollPosition = 0;
-  function route() {
+  let navigation = 0;
+  async function route() {
+    const entry = ++navigation;
     const id = location.hash.startsWith('#play=') ? location.hash.slice(6) : null;
     if (id && Object.hasOwn(games, id)) {
       if (!activeGame) scrollPosition = window.scrollY;
@@ -19,6 +21,24 @@
       player.hidden = false;
       document.body.classList.add('player-open');
       for (const frame of frames.values()) frame.hidden = true;
+      if (id === 'blokus' && location.protocol !== 'file:') {
+        // Recheck on entry only. Keep a running match and its connection intact.
+        try {
+          const response = await fetch('assets/blokus-version.txt', {cache: 'no-store'});
+          const version = (await response.text()).trim();
+          if (entry !== navigation) return;
+          if (response.ok && /^[a-z0-9-]+$/.test(version)) {
+            games.blokus.src = 'games/blokus/index.html?v=' + version;
+            const old = frames.get(id);
+            if (old && old.getAttribute('src') !== games.blokus.src &&
+                old.contentDocument?.getElementById('game')?.hidden) {
+              old.remove();
+              frames.delete(id);
+            }
+          }
+        } catch { /* Keep the packaged URL when offline. */ }
+        if (entry !== navigation) return;
+      }
       if (!frames.has(id)) {
         const frame = document.createElement('iframe');
         frame.title = games[id].title;
