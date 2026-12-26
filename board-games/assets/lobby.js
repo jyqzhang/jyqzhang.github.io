@@ -2,7 +2,7 @@
   'use strict';
   const games = {
     'seven-wonders': { title: '七大奇迹：对决', src: 'seven-wonders/dist/index.html' },
-    blokus: { title: 'Blokus · 格格不入', src: 'games/blokus/index.html' },
+    blokus: { title: 'Blokus · 格格不入', src: 'games/blokus/index.html?v=b105cc9' },
     carcassonne: { title: '卡卡颂', src: 'games/carcassonne/index.html' },
     marrakech: { title: '商业独角兽 · 地毯与金币', src: 'games/marrakech/index.html' }
   };
