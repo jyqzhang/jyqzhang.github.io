@@ -3,7 +3,7 @@
   const games = {
     'seven-wonders': { title: '七大奇迹：对决', src: 'seven-wonders/dist/index.html' },
     blokus: { title: 'Blokus · 格格不入', src: 'games/blokus/index.html?v=square-1' },
-    carcassonne: { title: '卡卡颂', src: 'games/carcassonne/index.html' },
+    carcassonne: { title: '卡卡颂', src: 'games/carcassonne/index.html?v=map-1' },
     marrakech: { title: '商业独角兽 · 地毯与金币', src: 'games/marrakech/index.html' }
   };
   const lobby = document.getElementById('lobby');
@@ -21,17 +21,20 @@
       player.hidden = false;
       document.body.classList.add('player-open');
       for (const frame of frames.values()) frame.hidden = true;
-      if (id === 'blokus' && location.protocol !== 'file:') {
+      if ((id === 'blokus' || id === 'carcassonne') && location.protocol !== 'file:') {
         // Recheck on entry only. Keep a running match and its connection intact.
         try {
-          const response = await fetch('assets/blokus-version.txt', {cache: 'no-store'});
+          const response = await fetch(`assets/${id}-version.txt`, {cache: 'no-store'});
           const version = (await response.text()).trim();
           if (entry !== navigation) return;
           if (response.ok && /^[a-z0-9-]+$/.test(version)) {
-            games.blokus.src = 'games/blokus/index.html?v=' + version;
+            games[id].src = `games/${id}/index.html?v=${version}`;
             const old = frames.get(id);
-            if (old && old.getAttribute('src') !== games.blokus.src &&
-                old.contentDocument?.getElementById('game')?.hidden) {
+            if (old && old.getAttribute('src') !== games[id].src &&
+                (id === 'blokus' ? old.contentDocument?.getElementById('game')?.hidden :
+                  old.contentDocument?.querySelector('.landing') &&
+                  !old.contentDocument.querySelector('dialog[open], #new-game-settings:not([hidden]) input:focus') &&
+                  !old.contentWindow?.carcassonneBusy?.())) {
               old.remove();
               frames.delete(id);
             }
