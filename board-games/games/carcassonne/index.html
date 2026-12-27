@@ -101,6 +101,12 @@ function turnTile(delta){if(!game||game.phase!=='tile')return;const keepFocus=do
 function transform(){let s=$('#stage');if(s)s.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.z})`}
 function zoom(f){cam.z=Math.max(.3,Math.min(1.8,cam.z*f));transform()}
 function fit(){let ts=Object.values(game.board),minX=Math.min(...ts.map(t=>t.x))-1,maxX=Math.max(...ts.map(t=>t.x))+1,minY=Math.min(...ts.map(t=>t.y))-1,maxY=Math.max(...ts.map(t=>t.y))+1;let v=$('#viewport');cam.z=Math.min(1.1,Math.max(.22,Math.min((v.clientWidth-60)/((maxX-minX+1)*102),(v.clientHeight-90)/((maxY-minY+1)*102))));cam.x=-(minX+maxX)*51*cam.z;cam.y=-(minY+maxY)*51*cam.z;transform()}
+// Pan starts are local. Board clicks still pass through the online turn lock.
+function isCameraInput(e){
+  if(e.type==='pointerdown'||e.type==='touchstart')return !!e.target.closest?.('#viewport');
+  if(!e.target.closest?.('#viewport .view-controls button'))return false;
+  return e.type==='click'||(e.type==='keydown'&&['Enter',' '].includes(e.key));
+}
 function bindPan(){let v=$('#viewport'),drag=null;v.onpointerdown=e=>{if(e.target.closest('.view-controls')||e.target.closest('.claim-marker'))return;bindPan.moved=false;drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};};v.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5){bindPan.moved=true;v.setPointerCapture(e.pointerId);cam.x=drag.cx+dx;cam.y=drag.cy+dy;transform()}};v.onpointerup=()=>{drag=null;setTimeout(()=>bindPan.moved=false,0)};v.onpointercancel=()=>drag=null;v.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.08:1/1.08)};}
 function scheduleResults(){clearTimeout(resultTimer);const finished=game;requestAnimationFrame(()=>{if(game!==finished||game.phase!=='over')return;resultTimer=setTimeout(()=>{if(game===finished&&game.phase==='over'&&!$('#rules').open)results()},1400)})}
 function results(){clearTimeout(resultTimer);let winners=game.players.length<=3?game.reached.slice(0,1):game.reached;let d=$('#rules');d.innerHTML=`<div class="results"><button id="close-results" class="dialog-close" aria-label="关闭胜利窗口" title="关闭">×</button><h2>${winners.length?'胜利属于'+winners.map(i=>esc(game.players[i].name)).join('、'):'这一局，留一点遗憾。'}</h2><p class="small">${game.endReason}。${winners.length?'达标旅伴已点亮胜利徽章。':'没有玩家达到目标分数，下次再一起挑战吧。'}</p>${game.players.map((p,i)=>({p,i})).sort((a,b)=>b.p.score-a.p.score).map(({p,i})=>`<div class="result-row ${winners.includes(i)?'won':''}"><span>${winners.includes(i)?'♛ ':''}${esc(p.name)} <small>${winners.includes(i)?'获胜':'未达成胜利'}</small></span><strong>${p.score}<small style="font:12px sans-serif"> 分</small></strong></div>`).join('')}<p class="small">目标 ${game.target} 分 · 共铺放 ${Object.keys(game.board).length} 张板块${game.players.length<=3&&game.deck.length?' · 提前获胜不结算剩余农田与建筑':''}</p><div class="result-actions"><button id="review" class="secondary">回顾棋盘</button><button id="again" class="primary">再来一局</button></div></div>`;$('#close-results').onclick=()=>d.close();$('#review').onclick=()=>d.close();$('#again').onclick=()=>{d.close();game=null;landing()};if(!d.open)d.showModal()}
@@ -108,7 +114,7 @@ document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'&&!$('#rules
 landing();
 // BEGIN ONLINE
 // Private, host-sequenced table. Only the host writes to the normal save slot.
-function onlineTable(read, apply, save, turn, size) {
+function onlineTable(read, apply, save, turn, size, localInput) {
   const root=document.createElement('div');
   document.body.append(root);
   const ui=root.attachShadow({mode:'open'});
@@ -239,7 +245,7 @@ function onlineTable(read, apply, save, turn, size) {
   };
   for(const type of ['click','keydown','pointerdown','touchstart','submit','input','change']){
     window.addEventListener(type,e=>{
-      if(!peer||e.composedPath().includes(root))return;
+      if(!peer||e.composedPath().includes(root)||localInput?.(e))return;
       if(e.target.closest?.('#rulesDialog,.close-modal,#rules-done'))return;
       if(e.target.closest?.('#new,#again,#home,#newBtn,#importBtn,#playAgain,[onclick*="askRestart"],[onclick*="resetGame"],[data-action="setup"]')){
         if(type==='click'){panel.hidden=false;paint();q('p').textContent='请先退出联机，再开始新对局或读取存档。'}
@@ -259,5 +265,5 @@ function onlineTable(read, apply, save, turn, size) {
   mount();paint();if(invite)start();
 }
 
-onlineTable(()=>game,s=>{game=s;selected=claim=null;render();if(s.phase==='over')scheduleResults()},save,s=>s.turn,s=>s.players.length);
+onlineTable(()=>game,s=>{game=s;selected=claim=null;render();if(s.phase==='over')scheduleResults()},save,s=>s.turn,s=>s.players.length,isCameraInput);
 </script></body></html>
