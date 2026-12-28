@@ -3,7 +3,7 @@
   const games = {
     'seven-wonders': { title: '七大奇迹：对决', src: 'seven-wonders/dist/index.html' },
     blokus: { title: 'Blokus · 格格不入', src: 'games/blokus/index.html?v=square-1' },
-    carcassonne: { title: '卡卡颂', src: 'games/carcassonne/index.html?v=keys-4' },
+    carcassonne: { title: '卡卡颂', src: 'games/carcassonne/index.html?v=keys-5' },
     marrakech: { title: '商业独角兽 · 地毯与金币', src: 'games/marrakech/index.html' }
   };
   const lobby = document.getElementById('lobby');
