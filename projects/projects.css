@@ -14,7 +14,21 @@
 .screen { opacity:.18 }
 .blackboard h1 { position:absolute; top:51%; left:49%; transform:translate(-50%,-50%) rotate(-6deg); width:36.5%; margin:0; pointer-events:none }
 .blackboard h1 img { display:block; width:100% }
+:where(.notes > button, .lettering) { appearance:none; padding:0; border:0; margin:0; background:none }
+.lettering { display:block; width:100%; color:inherit }
+.notes > button, .blackboard h1 {
+  pointer-events:auto; cursor:grab; touch-action:none; user-select:none;
+  -webkit-user-select:none; -webkit-touch-callout:none;
+}
+.lettering { cursor:inherit; touch-action:none }
+.notes button > *, .lettering img { pointer-events:none }
 .notes > * { position:absolute; display:block; box-shadow:2px 4px 9px #0004 }
+.notes .checker {
+  width:7%; aspect-ratio:7/4; box-shadow:none;
+  background:repeating-conic-gradient(#80a2ff 0 25%,transparent 0 50%) 0 0 / 28.57% 50%;
+}
+.left-check { left:34.8%; top:28.5%; transform:rotate(-8deg) }
+.right-check { right:4%; top:51%; transform:rotate(8deg) }
 .offcut { width:14%; left:23%; top:14%; transform:rotate(13deg); background:#f0e9e8 }
 .offcut img { display:block; width:100% }
 .specimen { right:27%; top:19%; padding:2.5cqw 1.4cqw; color:#294dc2; background:#e1e8ec; font:italic 4.5cqw/.8 Georgia,serif; transform:rotate(-8deg) }
@@ -42,7 +56,7 @@
 .pin::before { content:""; position:absolute; z-index:1; top:.32cqw; left:47%; width:clamp(8px,1.02cqw,16px); aspect-ratio:1; background:radial-gradient(circle at 32% 22%,#ffdfdc 3%,#ec6661 19%,#ab2333 56%,#600d11); border-radius:50%; box-shadow:1px 3px 4px #0c183482 }
 .pin:is(.show,.lingo)::before { filter:hue-rotate(227deg) }
 .pin.moving { cursor:grabbing; box-shadow:0 16px 26px #04080d6e; }
-.pin:focus-visible { outline:2px solid #ffea8a; outline-offset:5px; z-index:1000!important }
+.pin:focus-visible, .notes button:focus-visible, .blackboard h1:focus-within { outline:2px solid #ffea8a; outline-offset:5px; z-index:1000!important }
 .pin .artwork { display:block; position:relative; overflow:hidden; background:var(--tint); height:14cqw }
 .pin .artwork img { width:100%; height:100%; object-fit:contain; display:block }
 .pin.games .artwork img { object-fit:cover; object-position:center }
@@ -59,7 +73,7 @@
 .open { position:absolute; right:1.25cqw; top:1cqw; font-size:clamp(18px,2cqw,32px); color:var(--blue); transition:translate .18s }
 .pin[href]:is(:hover,:focus-visible) .caption { color:var(--blue) }
 .pin[href]:hover .open { translate:2px -2px }
-.board-tools { display:flex; gap:15px; align-items:center; justify-content:space-between; padding:12px 0 0; color:#41536d; font:12px/1.4 monospace }
+.board-tools { display:flex; gap:15px; align-items:center; justify-content:flex-end; padding:12px 0 0; color:#41536d; font:12px/1.4 monospace }
 .board-tools button { font:inherit; color:var(--cobalt); cursor:pointer; background:none; border:none; padding:6px 0; white-space:nowrap }
 .board-tools button:hover { text-decoration:underline }
 
@@ -81,7 +95,7 @@
 .glyphs { opacity:.85 }
 .board-press h1 img { transform:translateY(-2%) }
 
-.board-press h1 { width:54%; left:31.4%; top:16%; transform:translate(-50%,-50%) rotate(-4deg) }
+.board-press h1 { width:54%; left:31.4%; top:17.1%; transform:translate(-50%,-50%) rotate(-4deg) }
 .board-press .pin { padding:2cqw .45cqw .45cqw; border:1px solid #172132; background:#eff1f2; box-shadow:5px 6px #030304a1 }
 .board-press .pin::before { top:.5cqw; left:.68cqw; width:.85cqw }
 .board-press .serial { background:transparent; padding:0; right:.7cqw; left:auto; top:.5cqw; color:#132146 }
@@ -121,7 +135,6 @@
   .board-press .show { bottom:9% }
   .board-press .la { bottom:7% }
   .la .copy { flex-wrap:wrap; gap:3px }
-  .key-hint { display:none }
 }
 @media (max-width:700px) {
   .board-tools { font-size:11px }
@@ -151,7 +164,8 @@
   .blackboard .specimen { top:5%; right:23%; font-size:7cqw }
   .board-press h1 { width:84%; top:11.5%; left:48% }
   .board-press .constellations svg { opacity:.76 }
-  .board-press .constellations::after { content:""; position:absolute; left:6%; top:17.5%; width:15%; height:5cqw; background:repeating-conic-gradient(#90b3ff 0% 25%,transparent 0% 50%) 0 0 / 4.9cqw 4.9cqw; transform:rotate(-5deg) }
+  .notes .left-check { left:6%; top:17.5%; width:15%; height:5cqw; transform:rotate(-5deg) }
+  .notes .right-check { right:3%; top:87%; width:14% }
   .board-press .pin { padding-top:5cqw }
   .board-press .pin::before { top:1.2cqw; left:1.5cqw; width:2.4cqw }
   .board-press .pin .serial { top:1cqw; left:auto; right:1.3cqw }
@@ -167,3 +181,25 @@
   .board-press .third { bottom:24%; left:45% }
 }
 @media (prefers-reduced-motion:reduce) { .pin .open { transition:none } }
+
+.notes button.moving, .blackboard h1.moving { cursor:grabbing }
+.notes button:is(:hover,:focus-visible,.moving), .lettering:hover { filter:brightness(1.18) }
+.notes .foil:focus-visible { background:#ffea8a }
+.blackboard .moving { z-index:1001!important }
+@media (prefers-reduced-motion:no-preference) {
+  .constellations::before {
+    content:""; position:absolute; inset:0; opacity:0;
+    background:radial-gradient(circle 13rem at var(--pointer-x) var(--pointer-y), #659bff26, transparent);
+    transition:opacity .24s;
+  }
+  .blackboard.tracking .constellations::before { opacity:1 }
+  .constellations svg > g { transition:translate .22s ease-out }
+  .orbit-lines, .glyphs { translate:var(--drift-x,0px) var(--drift-y,0px) }
+  .screen, .nodes { translate:calc(-.65 * var(--drift-x,0px)) calc(-.65 * var(--drift-y,0px)) }
+  .plot, .marks { translate:calc(.42 * var(--drift-x,0px)) calc(.42 * var(--drift-y,0px)) }
+  .notes button, .lettering { transition:filter .15s }
+}
+.twinkle {
+  position:absolute; z-index:1002; width:16px; height:16px; pointer-events:none;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+}
