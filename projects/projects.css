@@ -1,0 +1,169 @@
+.blackboard, .board-tools { width:min(94%,1480px); margin:auto }
+.blackboard {
+  --slate:#20242a; --ivory:#f8f7ee; --blue:#244cca; --wine:#aa3042;
+  position:relative; isolation:isolate; overflow:hidden; container-type:inline-size;
+  background-color:var(--slate);
+  background-image:linear-gradient(#e1eafa0a 1px,transparent 1px),linear-gradient(90deg,#e1eafa0a 1px,transparent 1px);
+  background-size:44px 44px; color:var(--ivory);
+}
+.blackboard::before { content:""; position:absolute; inset:0; pointer-events:none; background:url(dust.svg); opacity:.13 }
+.pins { height:56cqw; min-height:520px }
+.constellations, .notes { position:absolute; inset:0; pointer-events:none }
+.constellations svg { width:100%; height:100%; color:#80a2ff }
+.orbit-lines { opacity:.45 }
+.screen { opacity:.18 }
+.blackboard h1 { position:absolute; top:51%; left:49%; transform:translate(-50%,-50%) rotate(-6deg); width:36.5%; margin:0; pointer-events:none }
+.blackboard h1 img { display:block; width:100% }
+.notes > * { position:absolute; display:block; box-shadow:2px 4px 9px #0004 }
+.offcut { width:14%; left:23%; top:14%; transform:rotate(13deg); background:#f0e9e8 }
+.offcut img { display:block; width:100% }
+.specimen { right:27%; top:19%; padding:2.5cqw 1.4cqw; color:#294dc2; background:#e1e8ec; font:italic 4.5cqw/.8 Georgia,serif; transform:rotate(-8deg) }
+.specimen i { color:#ac3541; font-size:.75em }
+.stamp { right:8%; bottom:14%; color:#173558; border:.5cqw solid #f0ebdb; outline:1px dashed #e1d2b9; background:#afc8d1; font:600 3cqw/.8 Helvetica,sans-serif; text-align:center; padding:1.6cqw; transform:rotate(11deg) }
+.stamp i { font:italic 3.4cqw/.9 Georgia,serif }
+.swatch { width:12%; height:9%; left:10%; bottom:23%; background:linear-gradient(90deg,#294fd1 20%,#a7c1e4 20% 40%,#9dbab2 40% 60%,#ab3945 60% 80%,#152d54 80%); border:5px solid white; transform:rotate(-13deg) }
+.foil {
+  --a:#1649d7; --b:#d1eeff; --c:#6199d6;
+  width:6.2cqw; aspect-ratio:1; rotate:14deg; z-index:5;
+  clip-path:polygon(50% 0,61% 36%,100% 36%,69% 59%,81% 98%,50% 74%,17% 98%,30% 59%,0 36%,38% 36%);
+  background:conic-gradient(from 18deg,var(--a),var(--b) 14%,var(--c) 22%,var(--a) 37%,var(--b) 49%,var(--c) 58%,var(--a) 61%,var(--b) 85%,var(--a));
+}
+.foil.first { top:16%; left:3.3%; rotate:-20deg }
+.foil.second { --a:#b23145; --b:#ffd4b7; --c:#f27957; top:41%; right:5%; rotate:15deg; width:5cqw }
+.foil.third { --a:#b9c4de; --b:#fdfaf2; --c:#7297b5; left:46%; bottom:13%; rotate:23deg; width:4.6cqw }
+.pin {
+  --angle:0deg; --paper:#f9f8f2; --tint:#e7eef9;
+  color:#14233d; position:absolute; z-index:1; display:block;
+  transform:rotate(var(--angle)); background:var(--paper); padding:.8cqw;
+  cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  box-shadow:0 1px 1px #0107114d, 2px 6px 9px -2px #0005;
+}
+.pin > * { pointer-events:none }
+.pin::before { content:""; position:absolute; z-index:1; top:.32cqw; left:47%; width:clamp(8px,1.02cqw,16px); aspect-ratio:1; background:radial-gradient(circle at 32% 22%,#ffdfdc 3%,#ec6661 19%,#ab2333 56%,#600d11); border-radius:50%; box-shadow:1px 3px 4px #0c183482 }
+.pin:is(.show,.lingo)::before { filter:hue-rotate(227deg) }
+.pin.moving { cursor:grabbing; box-shadow:0 16px 26px #04080d6e; }
+.pin:focus-visible { outline:2px solid #ffea8a; outline-offset:5px; z-index:1000!important }
+.pin .artwork { display:block; position:relative; overflow:hidden; background:var(--tint); height:14cqw }
+.pin .artwork img { width:100%; height:100%; object-fit:contain; display:block }
+.pin.games .artwork img { object-fit:cover; object-position:center }
+.pin .copy { display:block; margin:.76cqw .25cqw .25cqw }
+.caption { display:block; font:500 clamp(17px,1.92cqw,29px)/1.02 Helvetica,Arial,sans-serif; letter-spacing:-.055em }
+.caption i { font:400 .63em/1 "PingFang SC",sans-serif; letter-spacing:-.04em }
+.abstract { display:block; font:400 clamp(12px,1.04cqw,16px)/1.3 Helvetica,Arial,sans-serif; margin-top:.52cqw; color:#37445d }
+.abstract > span { display:block }
+.lingo .abstract > span { padding-left:1.4em; text-indent:-1.4em }
+.lingo .abstract > span + span { margin-top:.22em }
+.soon,.serial { text-transform:uppercase; color:var(--wine); font:clamp(10px,.91cqw,14px)/1.1 monospace; letter-spacing:.04em }
+.soon { display:block; margin-top:.65cqw }
+.serial { position:absolute; top:1.48cqw; left:1.5cqw }
+.open { position:absolute; right:1.25cqw; top:1cqw; font-size:clamp(18px,2cqw,32px); color:var(--blue); transition:translate .18s }
+.pin[href]:is(:hover,:focus-visible) .caption { color:var(--blue) }
+.pin[href]:hover .open { translate:2px -2px }
+.board-tools { display:flex; gap:15px; align-items:center; justify-content:space-between; padding:12px 0 0; color:#41536d; font:12px/1.4 monospace }
+.board-tools button { font:inherit; color:var(--cobalt); cursor:pointer; background:none; border:none; padding:6px 0; white-space:nowrap }
+.board-tools button:hover { text-decoration:underline }
+
+/* Shared project cards */
+.games { width:23%; left:7%; top:9%; --angle:-6deg }
+.lingo { width:25%; right:7%; top:10%; --angle:5deg; --tint:#edf0f4 }
+.la { width:19%; right:16%; bottom:7%; --angle:-6deg }
+.la .artwork { height:11.4cqw }
+.la .artwork img { object-fit:cover }
+.la .copy { display:flex; align-items:center; justify-content:space-between }
+.la .serial { color:white; background:#183a73; padding:.3em }
+.show { width:29%; left:16%; bottom:11%; --angle:5deg; --tint:#f3e7e5 }
+
+/* Screenprinted pinboard. */
+.board-press { --slate:#1b1c22; background-size:3.7cqw 3.7cqw }
+.board-press .screen { opacity:.32 }
+.board-press .orbit-lines { opacity:.47; stroke:#a3b2d1 }
+.plot { opacity:.38 }
+.glyphs { opacity:.85 }
+.board-press h1 img { transform:translateY(-2%) }
+
+.board-press h1 { width:54%; left:31.4%; top:16%; transform:translate(-50%,-50%) rotate(-4deg) }
+.board-press .pin { padding:2cqw .45cqw .45cqw; border:1px solid #172132; background:#eff1f2; box-shadow:5px 6px #030304a1 }
+.board-press .pin::before { top:.5cqw; left:.68cqw; width:.85cqw }
+.board-press .serial { background:transparent; padding:0; right:.7cqw; left:auto; top:.5cqw; color:#132146 }
+.board-press .serial::before { content:"[ " }
+.board-press .serial::after { content:" ]" }
+.board-press .open { top:2.25cqw }
+.board-press .artwork { border:1px solid #273957 }
+.board-press .copy { margin:1cqw .6cqw .65cqw }
+.board-press .games { width:24%; left:9%; top:32%; --angle:-5deg; --tint:#f1e9ea }
+.board-press .games .artwork { height:22cqw }
+.board-press .games .caption { font-size:2.6cqw; line-height:.9 }
+.board-press .games .caption i { display:block; margin-top:.5em; font-size:.5em }
+.board-press .lingo { width:33%; right:7%; top:8%; --angle:4deg; --tint:#d7e1f1 }
+.board-press .lingo .artwork { height:12cqw; background:radial-gradient(#274aa358 1px,transparent 1.3px) 0 0/5px 5px,#e5eef7 }
+.board-press .lingo .artwork img { scale:1.16 }
+.board-press .lingo .caption { font:italic 2.8cqw/.95 Georgia,serif }
+.board-press .show { width:28%; left:37%; bottom:7%; --angle:3deg; --tint:#e6bbc2 }
+.board-press .show .artwork { height:12.4cqw; background:radial-gradient(#182747 1.3px,transparent 1.5px) 0 0/5px 5px,#e7bcc2 }
+.board-press .show .artwork img { scale:1.06 }
+.board-press .show .caption { text-transform:uppercase; font-weight:700; font-size:2.4cqw; line-height:.9; letter-spacing:-.07em }
+.board-press .la { width:18%; right:10%; bottom:5%; --angle:-5deg }
+.board-press .la .artwork { height:15cqw }
+.board-press .offcut { top:29.5%; left:29%; transform:rotate(12deg); width:13%; background:#dae4f1 }
+.board-press .specimen { right:39%; top:28%; transform:rotate(-7deg); background:#244cca; color:white; padding:1.3cqw }
+.board-press .specimen i { color:#fba2a2 }
+.board-press .swatch { left:4%; bottom:9%; transform:rotate(6deg) }
+.board-press .stamp { bottom:17%; right:5% }
+.board-press .first { left:4%; top:51% }
+.board-press .second { top:6%; right:4% }
+.board-press .third { left:62%; bottom:8% }
+
+@media (max-width:950px) {
+  .pins { height:66cqw; min-height:0 }
+  .board-press .pin { padding-top:2.4cqw }
+  .abstract { font-size:11px }
+  .caption { font-size:1.95cqw }
+  .board-press .show { bottom:9% }
+  .board-press .la { bottom:7% }
+  .la .copy { flex-wrap:wrap; gap:3px }
+  .key-hint { display:none }
+}
+@media (max-width:700px) {
+  .board-tools { font-size:11px }
+  .pins { height:164cqw; min-height:650px }
+  .blackboard .pin { width:41%; padding:1.45cqw; --angle:-4deg }
+  .blackboard .pin .artwork { height:26cqw }
+  .blackboard .games { top:7%; left:5% }
+  .blackboard .lingo { top:9%; right:5%; --angle:4deg }
+  .blackboard .show { bottom:9%; left:8%; --angle:5deg }
+  .blackboard .la { bottom:7%; right:6%; width:36% }
+  .blackboard .la .artwork { height:32cqw }
+  .blackboard .pin .copy { margin:1.8cqw 1cqw 1cqw }
+  .blackboard .pin .caption { font-size:clamp(16px,4.5cqw,24px); line-height:1.03 }
+  .blackboard .pin .caption i { display:block; margin:.4em 0 }
+  .pin .abstract { margin-top:1cqw; font-size:clamp(11px,2.85cqw,15px) }
+  .blackboard .serial { font-size:9px; top:2cqw; left:2cqw }
+  .pin .open { top:1.5cqw; right:2cqw; font-size:16px }
+  .pin .soon { margin-top:1.7cqw; font-size:9px }
+  .blackboard h1 { width:70%; top:51% }
+  .notes .foil { width:10cqw }
+  .notes .first { left:1.5%; top:5% }
+  .notes .second { right:3%; top:40% }
+  .notes .third { bottom:9%; left:44% }
+  .blackboard .offcut { width:22%; left:27%; top:28% }
+  .blackboard .swatch { width:18%; height:6%; left:3%; bottom:28% }
+  .blackboard .stamp { right:9%; bottom:29%; font-size:6cqw }
+  .blackboard .specimen { top:5%; right:23%; font-size:7cqw }
+  .board-press h1 { width:84%; top:11.5%; left:48% }
+  .board-press .constellations svg { opacity:.76 }
+  .board-press .constellations::after { content:""; position:absolute; left:6%; top:17.5%; width:15%; height:5cqw; background:repeating-conic-gradient(#90b3ff 0% 25%,transparent 0% 50%) 0 0 / 4.9cqw 4.9cqw; transform:rotate(-5deg) }
+  .board-press .pin { padding-top:5cqw }
+  .board-press .pin::before { top:1.2cqw; left:1.5cqw; width:2.4cqw }
+  .board-press .pin .serial { top:1cqw; left:auto; right:1.3cqw }
+  .board-press .open { top:5cqw; right:3cqw }
+  .board-press .games { top:23% }
+  .board-press .lingo { top:24% }
+  .board-press .show { bottom:9% }
+  .board-press .la { bottom:6% }
+  .board-press .offcut { top:45% }
+  .board-press .specimen { top:19%; right:10% }
+  .board-press .first { top:31%; left:.3% }
+  .board-press .second { top:11% }
+  .board-press .third { bottom:24%; left:45% }
+}
+@media (prefers-reduced-motion:reduce) { .pin .open { transition:none } }

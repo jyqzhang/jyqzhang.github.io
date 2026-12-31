@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300">
+  <defs>
+    <pattern id="dot" width="5.8" height="5.8" patternUnits="userSpaceOnUse"><circle cx="2.9" cy="2.9" r="1.9" fill="#ae3446"/></pattern>
+    <path id="spot" d="m0-127 34 85 96-1-74 60 24 92L0 56l-80 53 24-92-74-60 96 1Z"/>
+  </defs>
+  <ellipse cx="204" cy="156" rx="170" ry="118" fill="url(#dot)" opacity=".57"/>
+  <g stroke="#172a4b" fill="none" opacity=".54"><path d="M0 149H420M211 0V300M64 13 368 290M68 272 362 24"/>
+    <circle cx="210" cy="151" r="133"/><circle cx="210" cy="151" r="113"/></g>
+  <g transform="translate(211 144) rotate(12)"><use href="#spot" x="9" y="12" fill="#142851"/>
+    <use href="#spot" fill="#b63046"/><use href="#spot" transform="scale(.8)" fill="none" stroke="#f8dfdc" stroke-width="2"/>
+    <use href="#spot" transform="scale(.43)" fill="#f5e9e9"/>
+    <use href="#spot" transform="scale(.34)" fill="url(#dot)"/></g>
+  <ellipse rx="197" ry="47" cx="205" cy="152" transform="rotate(-23 205 152)" stroke="#2748ba" stroke-width="2" fill="none"/>
+  <path d="M52 64h32M68 48v32M342 234h28m-14-14v28" stroke="#2349bd" stroke-width="3"/>
+  <circle cx="380" cy="68" r="9" fill="#244dca"/>
+</svg>

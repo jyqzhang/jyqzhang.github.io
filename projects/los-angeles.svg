@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+  <defs>
+    <pattern id="blocks" width="51" height="68" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+      <path d="M0 0h51v68H0ZM17 0v68m17-68v68M0 34h51" fill="none" stroke="#244aab" stroke-width=".9"/>
+      <path d="M0 14h51M0 51h51" stroke="#324d8a" stroke-width=".6"/>
+    </pattern>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#365bcc"/></pattern>
+    <path id="freeway" d="M-3 292C89 261 61 137 167 118S310 183 372 71Q401 20 490 19M20-10Q150 32 175 112T301 339"/>
+  </defs>
+  <rect width="480" height="320" fill="#e8edf7"/>
+  <rect width="480" height="320" fill="url(#blocks)"/>
+  <path d="M182 320 278 106 356 87 480 135V320Z" fill="#e1e9f1" stroke="#2549a3"/>
+  <path d="M182 320 278 106 356 87 480 135V320Z" fill="url(#blocks)" transform="rotate(40 347 218)"/>
+  <path fill="#90b6be" d="M-6 108 43 164 118 295 136 320H0Z"/>
+  <path fill="url(#dots)" d="M-6 108 43 164 118 295 136 320H0Z"/>
+  <use href="#freeway" fill="none" stroke="#2144a5" stroke-width="9"/><use href="#freeway" fill="none" stroke="#fafbfa" stroke-width="6"/>
+  <path fill="none" stroke="#213f99" stroke-width="2" d="M70-15 246 319M139-10 80 240M299 0 155 334M0 63 480 240M423 0 316 318M470 320 329 91"/>
+  <circle cx="290" cy="166" r="80" fill="url(#dots)" stroke="#b63443"/>
+  <path fill="#b52b40" fill-rule="evenodd" d="M290 175C279 151 241 114 241 84a49 49 0 0 1 98 0C339 114 302 151 290 175M290 63a20 20 0 1 0 0 40 20 20 0 1 0 0-40"/>
+  <circle cx="290" cy="180" r="7" fill="#142849"/>
+  <path d="M406 217h30m-15-15v30M78 48h26M91 35v26" stroke="#b4253a" stroke-width="3"/>
+</svg>

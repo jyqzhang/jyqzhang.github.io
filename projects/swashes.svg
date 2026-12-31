@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 258" fill="#fbf7ec">
+  <defs>
+    <pattern id="ascii" width="28" height="26" patternUnits="userSpaceOnUse" fill="#0b153a" font-family="monospace" font-size="11" font-weight="bold">
+      <text y="10">#+/:</text><text y="23">:.*=</text>
+    </pattern>
+    <path id="r" d="M170 76h36v24h12V88h12V76h36v36h-24v-12h-12v12h-12v12h-12v48h12v12h-60v-12h12V88h-3V76Z"/>
+    <path id="t" d="M655 40h24v36h34v18h-34v69h12v-12h22v21h-12v12h-38v-12h-12V94h-17V76h10V63h11Z"/>
+    <path id="spark" d="M0-22V22M-22 0h44M-15-15l30 30M-15 15l30-30" stroke-width="6" fill="none"/>
+  </defs>
+  <!-- Engraved capital and exaggerated entry loop -->
+  <path fill-rule="evenodd" d="M14 97C-5 39 104 0 174 17C242 33 185 113 105 113L88 146C79 161 73 171 60 178C107 166 104 202 143 182C113 221 84 178 35 190C-12 212 15 169 46 179C68 162 78 127 93 95Q123 31 155 30Q134 45 111 103C171 97 209 30 159 23C100 12 14 52 23 89C29 117 79 79 52 77C44 46 108 61 69 95Q30 125 14 97ZM24 185Q5 190 19 193L37 185Z"/>
+  <path d="M87 147Q136 26 162 33M45 121Q142 107 155 138" fill="none" stroke="#fcf9ec" stroke-width="2"/>
+  <use href="#r" fill="#aac5ff"/><use href="#r" fill="url(#ascii)" opacity=".8"/>
+  <!-- The o is a calligraphic at-sign -->
+  <g transform="translate(314 132) skewX(-12)">
+    <ellipse rx="53" ry="55" fill="none" stroke="#f8f6eb" stroke-width="7"/>
+    <path d="M26-28 16 9C8 42 54 22 54-4M23-17C12-47-23-23-27 7S7 37 18 8" stroke="#f8f6eb" stroke-width="12" fill="none"/>
+  </g>
+  <path d="M382 84Q416 82 436 69L397 187Q369 264 298 229C274 213 295 191 311 200Q324 210 312 220C324 245 351 229 362 195L395 97Q397 88 382 89Z"/>
+  <use href="#spark" x="425" y="39" stroke="#f88386"/>
+  <!-- Copperplate e and c -->
+  <path fill-rule="evenodd" d="M457 143C445 191 493 179 520 144L525 148C481 217 404 189 433 123C457 65 544 54 531 98Q522 130 457 143ZM459 135Q502 122 506 91C510 67 475 84 459 135Z"/>
+  <path d="M612 109C580 93 627 79 599 78C565 76 522 203 592 168C623 152 616 121 635 130C653 153 546 227 527 166C510 114 603 42 626 81Q635 100 612 109Z"/>
+  <use href="#t" fill="#f8f7ef"/>
+  <path d="M778 91C756 116 826 116 799 161C782 193 710 199 715 163C720 136 749 145 744 159Q741 169 731 167C742 193 801 169 763 144C709 107 769 58 802 77C838 96 794 128 786 100Q784 92 798 88Q787 78 778 91Z"/>
+  <g fill="#9ebcff" font-size="17" font-family="monospace"><text x="237" y="52">&lt;/&gt;</text><text x="701" y="44">.:*+.</text></g>
+  <path fill="#ec747b" d="M808 59h10v10h-10zm10-10h10v10h-10zm10-10h10v10h-10z"/>
+</svg>

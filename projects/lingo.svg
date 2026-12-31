@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+  <defs>
+    <pattern id="print" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" fill="#264ec0"/></pattern>
+    <pattern id="lines" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0H12V12" stroke="#a8b8ce" stroke-width=".65" fill="none"/></pattern>
+  </defs>
+  <path fill="url(#lines)" d="M32 50h417v210H32z"/>
+  <g transform="rotate(-23 245 143)" stroke="#234acc" fill="none" stroke-width="1.8">
+    <circle cx="245" cy="143" r="114" fill="#e2eaf5"/>
+    <circle cx="245" cy="143" r="113" fill="url(#print)" opacity=".44"/>
+    <ellipse cx="245" cy="143" rx="84" ry="114"/><ellipse cx="245" cy="143" rx="40" ry="114"/>
+    <path d="M131 143h228M143 94q102 30 204 0M143 192q102-30 204 0M173 55q73 22 144 0M173 231q73-22 144 0"/>
+  </g>
+  <g fill="none" stroke-width="1.2"><ellipse cx="240" cy="150" rx="206" ry="56" transform="rotate(-21 240 150)" stroke="#243c73"/>
+    <path d="M71 84 420 222M58 155h364" stroke="#48609f" opacity=".5"/>
+  </g>
+  <g transform="translate(58 42) rotate(-9 67 57)"><path fill="#244dca" d="M0 0h137v101H90l-24 23v-23H0Z"/>
+    <text x="66" y="78" text-anchor="middle" font-size="91" fill="#f5f7fc" font-family="Georgia,serif" font-style="italic">Aa</text>
+  </g>
+  <g transform="translate(303 144) rotate(10 54 50)"><path fill="#ad303f" d="M0 0h117v93H46l-29 19V93H0Z"/>
+    <text x="58" y="71" text-anchor="middle" font-size="67" fill="#fff6f1" font-family="Songti SC,serif">文</text>
+  </g>
+  <path stroke="#b12e41" stroke-width="2" d="M349 41h24m-12-12v24M80 249h20m-10-10v20"/>
+  <circle cx="397" cy="70" r="6" fill="#193560"/><rect x="144" y="223" width="15" height="15" fill="#8cbac9"/>
+</svg>
