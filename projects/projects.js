@@ -9,7 +9,9 @@ const projects = [
       '(b) languages and scripts around the world'
     ] },
   { id: 'show', name: 'Survival Show Simulation Game', cover: 'audition.svg' },
-  { id: 'la', name: 'LA避雷', cover: 'los-angeles.svg' }
+  { id: 'la', name: 'LA Red Flags / 避雷', cover: 'los-angeles.svg',
+    href: 'https://la-red-flags.vercel.app', external: true,
+    description: ['real people, real experiences @ la'] }
 ];
 
 board.querySelector('.pins').innerHTML = projects.map((p, i) => {

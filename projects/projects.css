@@ -83,7 +83,8 @@
 .la { width:19%; right:16%; bottom:7%; --angle:-6deg }
 .la .artwork { height:11.4cqw }
 .la .artwork img { object-fit:cover }
-.la .copy { display:flex; align-items:center; justify-content:space-between }
+.la .caption { word-break:keep-all }
+.la .abstract { text-wrap:balance }
 .la .serial { color:white; background:#183a73; padding:.3em }
 .show { width:29%; left:16%; bottom:11%; --angle:5deg; --tint:#f3e7e5 }
 
@@ -117,7 +118,7 @@
 .board-press .show .artwork img { scale:1.06 }
 .board-press .show .caption { text-transform:uppercase; font-weight:700; font-size:2.4cqw; line-height:.9; letter-spacing:-.07em }
 .board-press .la { width:18%; right:10%; bottom:5%; --angle:-5deg }
-.board-press .la .artwork { height:15cqw }
+.board-press .la .artwork { height:12cqw }
 .board-press .offcut { top:29.5%; left:29%; transform:rotate(12deg); width:13%; background:#dae4f1 }
 .board-press .specimen { right:39%; top:28%; transform:rotate(-7deg); background:#244cca; color:white; padding:1.3cqw }
 .board-press .specimen i { color:#fba2a2 }
@@ -134,7 +135,6 @@
   .caption { font-size:1.95cqw }
   .board-press .show { bottom:9% }
   .board-press .la { bottom:7% }
-  .la .copy { flex-wrap:wrap; gap:3px }
 }
 @media (max-width:700px) {
   .board-tools { font-size:11px }
@@ -145,7 +145,6 @@
   .blackboard .lingo { top:9%; right:5%; --angle:4deg }
   .blackboard .show { bottom:9%; left:8%; --angle:5deg }
   .blackboard .la { bottom:7%; right:6%; width:36% }
-  .blackboard .la .artwork { height:32cqw }
   .blackboard .pin .copy { margin:1.8cqw 1cqw 1cqw }
   .blackboard .pin .caption { font-size:clamp(16px,4.5cqw,24px); line-height:1.03 }
   .blackboard .pin .caption i { display:block; margin:.4em 0 }
@@ -173,7 +172,8 @@
   .board-press .games { top:23% }
   .board-press .lingo { top:24% }
   .board-press .show { bottom:9% }
-  .board-press .la { bottom:6% }
+  .board-press .la { bottom:4% }
+  .board-press .pin.la .artwork { height:22cqw }
   .board-press .offcut { top:45% }
   .board-press .specimen { top:19%; right:10% }
   .board-press .first { top:31%; left:.3% }
